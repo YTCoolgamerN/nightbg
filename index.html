@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NightBG.com - Share Amazing Wallpapers</title>
+    <meta name="description" content="Upload and share stunning wallpapers with the world. Discover beautiful backgrounds for your desktop.">
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background: #0a0a0a;
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        /* Intro Video */
+        #introVideo {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 10000;
+            background: #000;
+        }
+
+        #introVideo.hidden {
+            display: none;
+        }
+
+        /* Background Video */
+        #bgVideo {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: -1;
+            opacity: 0.3;
+        }
+
+        /* Login Page */
+        .login-page {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            backdrop-filter: blur(20px);
+        }
+
+        .login-page.hidden {
+            display: none;
+        }
+
+        .login-container {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 60px 50px;
+            text-align: center;
+            backdrop-filter: blur(40px);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            max-width: 450px;
+            animation: fadeInUp 0.8s ease;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .login-logo {
+            font-size: 48px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .login-tagline {
+            font-size: 16px;
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 40px;
+        }
+
+        .google-btn {
+            background: #fff;
+            color: #333;
+            padding: 16px 32px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 20px rgba(255, 255, 255, 0.1);
+        }
+
+        .google-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 30px rgba(255, 255, 255, 0.2);
+        }
+
+        /* Main App */
+        .app {
+            display: none;
+            min-height: 100vh;
+        }
+
+        .app.active {
+            display: block;
+        }
+
+        /* Header */
+        .header {
+            position: sticky;
+            top: 0;
+            background: rgba(10, 10, 10, 0.9);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 20px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .search-container {
+            flex: 1;
+            max-width: 600px;
+            margin: 0 40px;
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 14px 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: #fff;
+            font-size: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #667eea;
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .search-dropdown {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: rgba(20, 20, 20, 0.98);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            margin-top: 8px;
+            max-height: 300px;
+            overflow-y: auto;
+            display: none;
+        }
+
+        .search-dropdown.active {
+            display: block;
+        }
+
+        .search-item {
+            padding: 12px 20px;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .search-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid #667eea;
+        }
+
+        .upload-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            padding: 12px 28px;
+            border: none;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .upload-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        /* Main Content */
+        .container {
+            padding: 40px 5%;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Grid Layout */
+        .wallpaper-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .wallpaper-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            animation: fadeIn 0.6s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .wallpaper-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 40px rgba(102, 126, 234, 0.3);
+            border-color: rgba(102, 126, 234, 0.5);
+        }
+
+        .wallpaper-preview {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .wallpaper-info {
+            padding: 15px;
+        }
+
+        .wallpaper-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .wallpaper-meta {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .creator-avatar {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+        }
+
+        .stats {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .stat {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        /* Upload Modal */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            backdrop-filter: blur(10px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: rgba(20, 20, 20, 0.95);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 30px;
+        }
+
+        .upload-area {
+            border: 2px dashed rgba(255, 255, 255, 0.2);
+            border-radius: 16px;
+            padding: 60px 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 25px;
+        }
+
+        .upload-area:hover {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.05);
+        }
+
+        .upload-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 14px 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            color: #fff;
+            font-size: 15px;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 12px;
+            color: #fff;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            margin-top: 10px;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        /* Detail View */
+        .detail-view {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .detail-image {
+            width: 100%;
+            border-radius: 16px;
+            margin-bottom: 30px;
+        }
+
+        .detail-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .detail-title {
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+        }
+
+        .icon-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 12px 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .icon-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .icon-btn.liked {
+            background: rgba(234, 76, 137, 0.2);
+            border-color: #ea4c89;
+        }
+
+        .creator-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            margin-top: 30px;
+        }
+
+        .creator-avatar-large {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+        }
+
+        .subscribe-btn {
+            margin-left: auto;
+            padding: 10px 24px;
+            background: #ea4c89;
+            border: none;
+            border-radius: 8px;
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .subscribe-btn.subscribed {
+            background: rgba(255, 255, 255, 0.1);
+        }
+    </style>
+</head>
+<body>
+    <!-- Intro Video -->
+    <video id="introVideo" autoplay muted>
+        <source src="https://ik.imagekit.io/fd70ym6qa/video%20(2).mkv/ik-video.mp4?updatedAt=1763170245326" type="video/mp4">
+    </video>
+
+    <!-- Background Video -->
+    <video id="bgVideo" autoplay muted loop>
+        <source src="https://r1---sn-nvopjoxu-nwjl.googlevideo.com/videoplayback?expire=1763185794&ei=IsAXaeCMB_Cfp-oPvbqogAk&ip=176.6.128.201&id=o-ALPkcnFZXxUtaDq0piOJbOlBQ2cK2m_rIVBdIm9-ydfp&itag=137&source=youtube&requiressl=yes&xpc=EgVo2aDSNQ%3D%3D&rms=au%2Cau&pcm2=no&bui=AdEuB5TaIEFgSqGR13LzDLgI5ohdf0lqMcgr0eNhKAtwX_EfFeiOoTpqJzH3kKkUFh3EFYGGfS1qOPyp&spc=6b0G_MmifXgL&vprv=1&svpuc=1&mime=video%2Fmp4&rqh=1&gir=yes&clen=675158906&dur=3600.196&lmt=1726360528755952&keepalive=yes&fexp=51552689%2C51565115%2C51565681%2C51580968&c=ANDROID&txp=4535434&sparams=expire%2Cei%2Cip%2Cid%2Citag%2Csource%2Crequiressl%2Cxpc%2Cpcm2%2Cbui%2Cspc%2Cvprv%2Csvpuc%2Cmime%2Crqh%2Cgir%2Cclen%2Cdur%2Clmt&sig=AJfQdSswRAIgb73l59RFNsNbYivXCxHlvL3apB0RkLHzirekawljwYgCIBGGCG2Apx35Grw9QBSFD4R6hb5tJhiBZwh4K1aYNuil&cms_redirect=yes&cps=158&met=1763165862,&mh=qk&mip=184.23.55.219&mm=31&mn=sn-nvopjoxu-nwjl&ms=au&mt=1763165101&mv=m&mvi=1&pl=20&lsparams=cps,met,mh,mip,mm,mn,ms,mv,mvi,pl,rms&lsig=APaTxxMwRQIga3uLVbXhy7rTClIwUZgiuHOWZ-3hBYHNCh1QuaJF1DkCIQCYMwiC_sYwhSv30Erm0ft8et2YrpvC7cotEByR7yYgJA%3D%3D" type="video/mp4">
+    </video>
+
+    <!-- Login Page -->
+    <div class="login-page" id="loginPage">
+        <div class="login-container">
+            <div class="login-logo">NightBG</div>
+            <p class="login-tagline">Share stunning wallpapers with the world</p>
+            <div id="g_id_onload"
+                 data-client_id="241533784690-6acb9o02om4o0h1f4qhnlvegr4emt1ba.apps.googleusercontent.com"
+                 data-callback="handleCredentialResponse">
+            </div>
+            <div id="buttonDiv"></div>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div class="app" id="mainApp">
+        <header class="header">
+            <div class="logo">NightBG</div>
+            <div class="search-container">
+                <input type="text" class="search-input" id="searchInput" placeholder="Search wallpapers...">
+                <div class="search-dropdown" id="searchDropdown"></div>
+            </div>
+            <div class="user-profile">
+                <button class="upload-btn" onclick="openUploadModal()">Upload</button>
+                <img class="user-avatar" id="userAvatar" src="" alt="Profile" onclick="viewProfile()">
+            </div>
+        </header>
+
+        <main class="container">
+            <div class="wallpaper-grid" id="wallpaperGrid"></div>
+        </main>
+    </div>
+
+    <!-- Upload Modal -->
+    <div class="modal" id="uploadModal">
+        <div class="modal-content">
+            <h2 class="modal-title">Upload Wallpaper</h2>
+            <div class="upload-area" onclick="document.getElementById('fileInput').click()">
+                <div class="upload-icon">📤</div>
+                <p>Click to upload or drag and drop</p>
+                <p style="font-size: 12px; color: rgba(255,255,255,0.5); margin-top: 10px;">Images and Videos</p>
+            </div>
+            <input type="file" id="fileInput" accept="image/*,video/*" style="display: none;" onchange="handleFileSelect(event)">
+            
+            <div class="form-group">
+                <label class="form-label">Title</label>
+                <input type="text" class="form-input" id="titleInput" placeholder="Enter wallpaper title" maxlength="100">
+            </div>
+            
+            <button class="btn-primary" onclick="uploadWallpaper()">Upload</button>
+            <button class="btn-primary btn-secondary" onclick="closeUploadModal()">Cancel</button>
+        </div>
+    </div>
+
+    <script>
+        let currentUser = null;
+        let wallpapers = [];
+        let userChannel = null;
+
+        // Handle intro video
+        const introVideo = document.getElementById('introVideo');
+        introVideo.addEventListener('ended', () => {
+            introVideo.classList.add('hidden');
+        });
+
+        // Initialize Google Sign-In - wait for script to load
+        function initializeGoogleSignIn() {
+            if (typeof google !== 'undefined' && google.accounts) {
+                google.accounts.id.initialize({
+                    client_id: '241533784690-6acb9o02om4o0h1f4qhnlvegr4emt1ba.apps.googleusercontent.com',
+                    callback: handleCredentialResponse
+                });
+                google.accounts.id.renderButton(
+                    document.getElementById('buttonDiv'),
+                    { theme: 'filled_blue', size: 'large', text: 'signin_with', shape: 'pill' }
+                );
+            } else {
+                setTimeout(initializeGoogleSignIn, 100);
+            }
+        }
+
+        window.onload = function() {
+            initializeGoogleSignIn();
+        };
+
+        function handleCredentialResponse(response) {
+            const userObject = parseJwt(response.credential);
+            currentUser = {
+                id: userObject.sub,
+                name: userObject.name,
+                email: userObject.email,
+                picture: userObject.picture
+            };
+            
+            // Check if user has channel name
+            const savedChannel = localStorage.getItem(`channel_${currentUser.id}`);
+            if (!savedChannel) {
+                promptChannelName();
+            } else {
+                userChannel = savedChannel;
+                showMainApp();
+            }
+        }
+
+        function parseJwt(token) {
+            const base64Url = token.split('.')[1];
+            const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+            const jsonPayload = decodeURIComponent(atob(base64).split('').map(c => 
+                '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)
+            ).join(''));
+            return JSON.parse(jsonPayload);
+        }
+
+        function promptChannelName() {
+            const channelName = prompt('Choose your Cool.bg channel name:');
+            if (channelName && channelName.trim()) {
+                userChannel = channelName.trim();
+                localStorage.setItem(`channel_${currentUser.id}`, userChannel);
+                showMainApp();
+            } else {
+                alert('Channel name is required!');
+                promptChannelName();
+            }
+        }
+
+        function showMainApp() {
+            document.getElementById('loginPage').classList.add('hidden');
+            document.getElementById('mainApp').classList.add('active');
+            document.getElementById('userAvatar').src = currentUser.picture;
+            loadWallpapers();
+        }
+
+        // Search functionality
+        const searchInput = document.getElementById('searchInput');
+        const searchDropdown = document.getElementById('searchDropdown');
+
+        searchInput.addEventListener('input', (e) => {
+            const query = e.target.value.toLowerCase();
+            if (query.length > 0) {
+                const filtered = wallpapers.filter(w => w.title.toLowerCase().includes(query));
+                displaySearchSuggestions(filtered.slice(0, 5));
+            } else {
+                searchDropdown.classList.remove('active');
+            }
+        });
+
+        function displaySearchSuggestions(suggestions) {
+            if (suggestions.length === 0) {
+                searchDropdown.classList.remove('active');
+                return;
+            }
+            
+            searchDropdown.innerHTML = suggestions.map(s => 
+                `<div class="search-item" onclick="selectWallpaper('${s.id}')">${s.title}</div>`
+            ).join('');
+            searchDropdown.classList.add('active');
+        }
+
+        // Upload functionality
+        let selectedFile = null;
+
+        function openUploadModal() {
+            document.getElementById('uploadModal').classList.add('active');
+        }
+
+        function closeUploadModal() {
+            document.getElementById('uploadModal').classList.remove('active');
+            selectedFile = null;
+            document.getElementById('titleInput').value = '';
+        }
+
+        function handleFileSelect(event) {
+            selectedFile = event.target.files[0];
+            if (selectedFile) {
+                alert(`Selected: ${selectedFile.name}`);
+            }
+        }
+
+        function uploadWallpaper() {
+            const title = document.getElementById('titleInput').value.trim();
+            
+            if (!selectedFile) {
+                alert('Please select a file!');
+                return;
+            }
+            
+            if (!title) {
+                alert('Please enter a title!');
+                return;
+            }
+
+            // Check for offensive content (basic filter)
+            const offensive = ['bad', 'offensive']; // Add more
+            if (offensive.some(word => title.toLowerCase().includes(word))) {
+                alert('Title contains inappropriate content!');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const wallpaper = {
+                    id: Date.now().toString(),
+                    title: title,
+                    url: e.target.result,
+                    type: selectedFile.type.startsWith('image') ? 'image' : 'video',
+                    creator: {
+                        id: currentUser.id,
+                        name: userChannel,
+                        avatar: currentUser.picture
+                    },
+                    likes: 0,
+                    subscribers: 0,
+                    likedBy: [],
+                    subscribedBy: [],
+                    uploadDate: new Date().toISOString()
+                };
+
+                wallpapers.unshift(wallpaper);
+                localStorage.setItem('wallpapers', JSON.stringify(wallpapers));
+                loadWallpapers();
+                closeUploadModal();
+                alert('Wallpaper uploaded successfully!');
+            };
+            reader.readAsDataURL(selectedFile);
+        }
+
+        function loadWallpapers() {
+            const saved = localStorage.getItem('wallpapers');
+            if (saved) {
+                wallpapers = JSON.parse(saved);
+            }
+            displayWallpapers();
+        }
+
+        function displayWallpapers() {
+            const grid = document.getElementById('wallpaperGrid');
+            grid.innerHTML = wallpapers.map(w => `
+                <div class="wallpaper-card" onclick="viewWallpaper('${w.id}')">
+                    ${w.type === 'image' ? 
+                        `<img src="${w.url}" class="wallpaper-preview" alt="${w.title}">` :
+                        `<video src="${w.url}" class="wallpaper-preview" muted></video>`
+                    }
+                    <div class="wallpaper-info">
+                        <div class="wallpaper-title">${w.title}</div>
+                        <div class="wallpaper-meta">
+                            <img src="${w.creator.avatar}" class="creator-avatar" alt="${w.creator.name}">
+                            <span>${w.creator.name}</span>
+                        </div>
+                        <div class="stats">
+                            <div class="stat">❤️ ${w.likes}</div>
+                            <div class="stat">👥 ${w.subscribers}</div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function viewWallpaper(id) {
+            const wallpaper = wallpapers.find(w => w.id === id);
+            if (!wallpaper) return;
+
+            // Create detail view (simplified for demo)
+            alert(`Viewing: ${wallpaper.title}\nBy: ${wallpaper.creator.name}\n\nDownload creates .bat file for wallpaper setup!`);
+            downloadWallpaperBat(wallpaper);
+        }
+
+        function downloadWallpaperBat(wallpaper) {
+            const batContent = `@echo off
+echo NightBG Wallpaper Installer
+echo.
+set /p "wallpaperUrl=Please enter the wallpaper URL: "
+echo.
+echo Setting wallpaper...
+reg add "HKCU\\Control Panel\\Desktop" /v Wallpaper /t REG_SZ /d "%wallpaperUrl%" /f
+RUNDLL32.EXE user32.dll,UpdatePerUserSystemParameters
+echo Wallpaper set successfully!
+echo.
+echo Creating removal tool...
+echo @echo off > "%USERPROFILE%\\Desktop\\Remove_Wallpaper.bat"
+echo reg delete "HKCU\\Control Panel\\Desktop" /v Wallpaper /f >> "%USERPROFILE%\\Desktop\\Remove_Wallpaper.bat"
+echo RUNDLL32.EXE user32.dll,UpdatePerUserSystemParameters >> "%USERPROFILE%\\Desktop\\Remove_Wallpaper.bat"
+echo echo Wallpaper removed! >> "%USERPROFILE%\\Desktop\\Remove_Wallpaper.bat"
+echo pause >> "%USERPROFILE%\\Desktop\\Remove_Wallpaper.bat"
+echo.
+echo Removal tool created on Desktop!
+pause`;
+
+            const blob = new Blob([batContent], { type: 'text/plain' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${wallpaper.title.replace(/[^a-z0-9]/gi, '_')}.bat`;
+            a.click();
+        }
+
+        function viewProfile() {
+            alert(`Profile: ${userChannel}\nEmail: ${currentUser.email}`);
+        }
+
+        function selectWallpaper(id) {
+            searchDropdown.classList.remove('active');
+            viewWallpaper(id);
+        }
+
+        // Disable right-click and F12
+        document.addEventListener('contextmenu', e => e.preventDefault());
+        document.addEventListener('keydown', e => {
+            if (e.key === 'F12' || (e.ctrlKey && e.shiftKey && e.key === 'I')) {
+                e.preventDefault();
+            }
+        });
+
+        // Like functionality
+        function likeWallpaper(id) {
+            if (!currentUser) return;
+            
+            const wallpaper = wallpapers.find(w => w.id === id);
+            if (!wallpaper) return;
+
+            const likedIndex = wallpaper.likedBy.indexOf(currentUser.id);
+            if (likedIndex > -1) {
+                wallpaper.likedBy.splice(likedIndex, 1);
+                wallpaper.likes--;
+            } else {
+                wallpaper.likedBy.push(currentUser.id);
+                wallpaper.likes++;
+            }
+
+            localStorage.setItem('wallpapers', JSON.stringify(wallpapers));
+            displayWallpapers();
+        }
+
+        // Subscribe functionality
+        function subscribeToCreator(creatorId) {
+            if (!currentUser || creatorId === currentUser.id) return;
+
+            wallpapers.forEach(w => {
+                if (w.creator.id === creatorId) {
+                    const subIndex = w.subscribedBy.indexOf(currentUser.id);
+                    if (subIndex > -1) {
+                        w.subscribedBy.splice(subIndex, 1);
+                        w.subscribers--;
+                    } else {
+                        w.subscribedBy.push(currentUser.id);
+                        w.subscribers++;
+                    }
+                }
+            });
+
+            localStorage.setItem('wallpapers', JSON.stringify(wallpapers));
+            displayWallpapers();
+        }
+
+        // Generate shareable link
+        function getShareLink(wallpaperId) {
+            return `${window.location.origin}/?wallpaper=${wallpaperId}`;
+        }
+
+        // Check URL for shared wallpaper
+        window.addEventListener('load', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const wallpaperId = urlParams.get('wallpaper');
+            if (wallpaperId) {
+                loadWallpapers();
+                setTimeout(() => viewWallpaper(wallpaperId), 1000);
+            }
+        });
+    </script>
+</body>
+</html>
